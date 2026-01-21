@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker DSL to Acceleo Dockerfile Generator - Complete Technical Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #222;
+            background: #f8f8f8;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        header {
+            background: #fff;
+            padding: 40px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        header p {
+            font-size: 0.95em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            color: #1a1a1a;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            font-weight: 500;
+        }
+
+        h3 {
+            color: #1a1a1a;
+            font-size: 1.2em;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        h4 {
+            color: #1a1a1a;
+            font-size: 1em;
+            margin-top: 18px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        p {
+            margin-bottom: 12px;
+            color: #333;
+            line-height: 1.7;
+        }
+
+        .abstract {
+            background: #f5f5f5;
+            padding: 20px;
+            border-left: 3px solid #333;
+            margin-bottom: 25px;
+            font-style: italic;
+            color: #333;
+        }
+
+        .tool-introduction {
+            background: #f9f9f9;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .tool-logo {
+            width: 100px;
+            height: 100px;
+            background: #e8e8e8;
+            border: 1px solid #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.85em;
+            font-weight: 500;
+            text-align: center;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+
+        .tool-info h3 {
+            margin-top: 0;
+            color: #1a1a1a;
+        }
+
+        .tool-description {
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .phase-container {
+            background: #f9f9f9;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+        }
+
+        .phase-title {
+            font-size: 1.4em;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .phase-number {
+            display: inline-block;
+            width: 45px;
+            height: 45px;
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+            text-align: center;
+            line-height: 41px;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 1em;
+        }
+
+        .analogy {
+            background: #f5f5f5;
+            padding: 18px;
+            border-left: 3px solid #666;
+            margin-top: 18px;
+        }
+
+        .analogy strong {
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        code {
+            background: #f0f0f0;
+            padding: 2px 5px;
+            font-family: 'Courier New', monospace;
+            color: #c60;
+            font-size: 0.95em;
+        }
+
+        pre {
+            background: #f8f8f8;
+            color: #222;
+            padding: 15px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .diagram {
+            background: #f9f9f9;
+            padding: 25px;
+            text-align: center;
+            margin: 25px 0;
+            border: 1px solid #ddd;
+        }
+
+        .diagram-placeholder {
+            background: #f0f0f0;
+            padding: 50px;
+            border: 1px dashed #999;
+            color: #666;
+            font-style: italic;
+            font-size: 0.95em;
+        }
+
+        .constraint-list {
+            background: #f9f9f9;
+            padding: 18px;
+            border: 1px solid #ddd;
+            margin-bottom: 18px;
+        }
+
+        .constraint-list ul {
+            margin-left: 25px;
+        }
+
+        .constraint-list li {
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #f5f5f5;
+            color: #1a1a1a;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            border-bottom: 1px solid #eee;
+            padding: 12px;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .example-box {
+            background: #f9f9f9;
+            padding: 18px;
+            border-left: 3px solid #999;
+            margin: 18px 0;
+            border: 1px solid #ddd;
+        }
+
+        .success {
+            background: #f5f5f5;
+            color: #2e7d32;
+            padding: 14px;
+            margin: 10px 0;
+            border-left: 3px solid #2e7d32;
+            border: 1px solid #ddd;
+        }
+
+        .error {
+            background: #f5f5f5;
+            color: #c62828;
+            padding: 14px;
+            margin: 10px 0;
+            border-left: 3px solid #c62828;
+            border: 1px solid #ddd;
+        }
+
+        .mde-concept {
+            background: #f9f9f9;
+            padding: 18px;
+            border-left: 3px solid #666;
+            margin: 18px 0;
+            border: 1px solid #ddd;
+        }
+
+        .mde-concept strong {
+            color: #1a1a1a;
+        }
+
+        .toc {
+            background: #f9f9f9;
+            padding: 25px;
+            border: 1px solid #ddd;
+            margin-bottom: 30px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #1a1a1a;
+        }
+
+        .toc ol {
+            margin-left: 30px;
+        }
+
+        .toc ol li {
+            margin-bottom: 8px;
+        }
+
+        .toc a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background: #f5f5f5;
+            padding: 25px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .metadata {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #888;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #333;
+            padding: 3px 8px;
+            border: 1px solid #ccc;
+            font-size: 0.8em;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .highlight {
+            background: #fffef0;
+            padding: 1px 3px;
+        }
+
+        .phase-diagram {
+            margin: 25px 0;
+            padding: 25px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+        }
+
+        .flow-chart {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-item {
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 20px;
+            border: 1px solid #999;
+            margin: 8px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .flow-arrow {
+            font-size: 1.3em;
+            color: #666;
+            margin: 0 8px;
+        }
+
+        .references {
+            background: #f9f9f9;
+            padding: 18px;
+            border: 1px solid #ddd;
+            margin-top: 25px;
+        }
+
+        .references h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .references a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .references a:hover {
+            text-decoration: underline;
+        }
+
+        .collaborators {
+            background: #f9f9f9;
+            padding: 30px;
+            border: 1px solid #ddd;
+            margin-top: 30px;
+        }
+
+        .collaborators h2 {
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+
+        .collaborators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .collaborator-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #ddd;
+            text-align: center;
+            transition: box-shadow 0.2s;
+        }
+
+        .collaborator-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .collaborator-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            background: #e8e8e8;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.9em;
+            overflow: hidden;
+        }
+
+        .collaborator-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .collaborator-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .collaborator-title {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .collaborator-linkedin {
+            display: inline-block;
+            background: #0066cc;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            font-size: 0.9em;
+            border: 1px solid #0066cc;
+            transition: background 0.2s;
+        }
+
+        .collaborator-linkedin:hover {
+            background: #0052a3;
+            border-color: #0052a3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Docker DSL to Acceleo Dockerfile Generator</h1>
+            <p>A Model-Driven Engineering Approach to Containerization</p>
+        </header>
+
+        <div class="content">
+            <!-- TABLE OF CONTENTS -->
+            <div class="toc">
+                <h3>Table of Contents</h3>
+                <ol>
+                    <li><a href="#chapter1">Project Context & Motivation</a></li>
+                    <li><a href="#chapter2">Model-Driven Engineering Fundamentals</a></li>
+                    <li><a href="#chapter3">System Architecture Overview</a></li>
+                    <li><a href="#chapter4">Phase 1: Parsing with Xtext</a></li>
+                    <li><a href="#chapter5">Phase 2: Modeling with EMF</a></li>
+                    <li><a href="#chapter6">Phase 3: Code Generation with Acceleo</a></li>
+                    <li><a href="#chapter7">Validation & Constraint Management</a></li>
+                    <li><a href="#chapter8">Results & Case Studies</a></li>
+                    <li><a href="#chapter9">Conclusion & Future Work</a></li>
+                </ol>
+            </div>
+
+            <!-- COLLABORATORS -->
+            <section class="collaborators" id="collaborators">
+                <h2>Project Team</h2>
+                <p>This project was developed by a dedicated team of Software Engineering (Génie Logiciel) students at ENSIAS:</p>
+                
+                <div class="collaborators-grid">
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="wafae.jpeg" alt="Wafae Ananouch">
+                        </div>
+                        <div class="collaborator-name">Wafae Ananouch</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/wafae-ananouch-996a5a29a/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="yassir.jpeg" alt="Yassir Baba">
+                        </div>
+                        <div class="collaborator-name">Yassir Baba</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/baba-yassir/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="rachid.jpeg" alt="Rachid Ait Lmaati">
+                        </div>
+                        <div class="collaborator-name">Rachid Ait Lmaati</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/rachid-ait-lmaati-540756286/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="wissal.jpeg" alt="Wissal Moutafatin">
+                        </div>
+                        <div class="collaborator-name">Wissal Moutafatin</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/wissal-moutafatin-2ba9ab288/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="reda.jpeg" alt="Rida Elhaiba">
+                        </div>
+                        <div class="collaborator-name">Rida Elhaiba</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/rida-elhaiba-b53104294/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            <img src="bahae.jpeg" alt="Baha Eddine Slimani">
+                        </div>
+                        <div class="collaborator-name">Baha Eddine Slimani</div>
+                        <div class="collaborator-title">Software Engineering Student</div>
+                        <a href="https://www.linkedin.com/in/bahaes/" target="_blank" class="collaborator-linkedin">LinkedIn Profile</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHAPTER 1: PROJECT CONTEXT -->
+            <section id="chapter1">
+                <h2>1. Project Context & Motivation</h2>
+
+                <div class="abstract">
+                    <strong>Abstract:</strong> This project addresses the challenge of generating correct, production-ready Docker configurations for Spring Boot applications. By applying Model-Driven Engineering principles, we eliminate manual Dockerfile authoring errors and ensure consistency through automated constraint validation and code generation.
+                </div>
+
+                <h3>1.1 The Problem Domain</h3>
+                <p>
+                    Docker has become the <span class="highlight">de facto standard</span> for containerizing applications, yet writing correct Dockerfiles remains error-prone. Common issues include:
+                </p>
+                <ul>
+                    <li><strong>Inconsistency:</strong> Different teams use different base images, entry points, and configurations</li>
+                    <li><strong>Security vulnerabilities:</strong> Hardcoded credentials, insecure port ranges, missing health checks</li>
+                    <li><strong>Maintenance burden:</strong> Manual updates to Dockerfiles across multiple projects</li>
+                    <li><strong>Lack of validation:</strong> No early detection of configuration errors before deployment</li>
+                    <li><strong>Documentation overhead:</strong> Configuration rationale not captured in the Dockerfile itself</li>
+                </ul>
+
+                <h3>1.2 The Solution Approach</h3>
+                <p>
+                    Rather than writing Dockerfiles directly, developers describe their Spring Boot application requirements in a <strong>high-level, domain-specific language (DSL)</strong>. This DSL is then automatically transformed into a valid, optimized Dockerfile through a sophisticated pipeline that:
+                </p>
+                <ol>
+                    <li><strong>Parses</strong> textual DSL input into a structured model</li>
+                    <li><strong>Validates</strong> the model against rigorous OCL (Object Constraint Language) constraints</li>
+                    <li><strong>Generates</strong> production-ready Dockerfiles using Acceleo templates</li>
+                </ol>
+
+                <div class="mde-concept">
+                    <strong>Why Model-Driven Engineering?</strong>
+                    MDE elevates Dockerfile generation from ad-hoc scripts to a principled, reusable, and maintainable engineering discipline. By placing the <em>model</em> at the center (not the code), we gain: higher quality through validation, easier evolution, better documentation, and testability.
+                </div>
+
+                <h3>1.3 Project Scope</h3>
+                <p>
+                    This project focuses on Spring Boot applications running on Java 17 with the following configurable aspects:
+                </p>
+                <ul>
+                    <li>Application metadata (name, version, port)</li>
+                    <li>Docker runtime settings (working directory, exposed ports)</li>
+                    <li>Environment variables and secrets management</li>
+                    <li>Volume mounts for persistent data</li>
+                    <li>Health check configuration</li>
+                </ul>
+
+                <h3>1.4 Academic Significance</h3>
+                <p>
+                    This project demonstrates practical application of several advanced MDE concepts:
+                </p>
+                <ul>
+                    <li><strong>Domain-Specific Languages (DSL):</strong> Using Xtext to create a language tailored to Docker configuration</li>
+                    <li><strong>Metamodeling:</strong> Defining the structure of Docker configurations using Ecore</li>
+                    <li><strong>Constraint-Based Validation:</strong> Applying OCL rules to ensure semantic correctness</li>
+                    <li><strong>Model-to-Text Transformation:</strong> Generating executable artifacts (Dockerfiles) from models</li>
+                    <li><strong>Tool Integration:</strong> Combining multiple Eclipse modeling tools in a cohesive pipeline</li>
+                </ul>
+            </section>
+
+            <!-- CHAPTER 2: MDE FUNDAMENTALS -->
+            <section id="chapter2">
+                <h2>2. Model-Driven Engineering Fundamentals</h2>
+
+                <h3>2.1 What is Model-Driven Engineering?</h3>
+                <p>
+                    Model-Driven Engineering is a software engineering discipline that emphasizes the creation and exploitation of <strong>domain models</strong> rather than programming code. In traditional software development, code is the primary artifact. In MDE, <strong>models</strong> are the primary artifacts, from which code, documentation, and configurations are systematically generated.
+                </p>
+
+                <h3>2.2 MDE Principles Applied to This Project</h3>
+                <table>
+                    <tr>
+                        <th>Principle</th>
+                        <th>Application in Our Project</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Separation of Concerns</strong></td>
+                        <td>Separate what (DSL) from how (Acceleo template)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Abstraction</strong></td>
+                        <td>Developers describe configuration intent, not Docker syntax</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Automation</strong></td>
+                        <td>Parsing, validation, and generation happen automatically</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reusability</strong></td>
+                        <td>Same model can generate multiple artifacts (Dockerfile, documentation, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quality</strong></td>
+                        <td>Constraints enforce correctness before generation</td>
+                    </tr>
+                </table>
+
+                <h3>2.3 The MDE Stack: Metamodels, Models, and Artifacts</h3>
+                <pre>
+METAMODEL LEVEL (ecore)
+    └─ Defines: "What is a valid Docker configuration?"
+                 Classes: SpringBootApp, DockerConfiguration, Volume, etc.
+
+MODEL LEVEL (.dockerdsl files)
+    └─ Instance: "My application is ProductionApp with these settings..."
+                 Conforms to metamodel
+
+ARTIFACT LEVEL (Dockerfile)
+    └─ Generated: "FROM openjdk:17-jdk-slim..."
+                  Derived from model via Acceleo template
+                </pre>
+
+                <div class="mde-concept">
+                    <strong>Key Concept: Conformance</strong>
+                    A model <em>conforms to</em> a metamodel in the same way that a Java object conforms to its class. The metamodel defines the structure; instances (models) must follow that structure. Validation ensures this conformance throughout the pipeline.
+                </div>
+            </section>
+
+            <!-- CHAPTER 3: ARCHITECTURE OVERVIEW -->
+            <section id="chapter3">
+                <h2>3. System Architecture Overview</h2>
+
+                
+
+                <h3>3.1 Component Overview</h3>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Responsibility</th>
+                    </tr>
+                    <tr>
+                        <td><strong>docker.dsl</strong></td>
+                        <td>Xtext 2.41.0</td>
+                        <td>Parse textual DSL into Ecore models</td>
+                    </tr>
+                    <tr>
+                        <td><strong>emfdockermodel</strong></td>
+                        <td>EMF Ecore</td>
+                        <td>Define metamodel structure and constraints</td>
+                    </tr>
+                    <tr>
+                        <td><strong>emfdockermodel.acceleo</strong></td>
+                        <td>Acceleo 3.7+</td>
+                        <td>Transform models to Dockerfile text</td>
+                    </tr>
+                </table>
+
+                <h3>3.2 Three-Phase Architecture</h3>
+                <p>
+                    The transformation pipeline consists of three distinct phases, each managed by a specialized tool from the Eclipse Modeling ecosystem:
+                </p>
+                <ol>
+                    <li><strong>Phase 1 - Parsing:</strong> Xtext converts textual DSL → Ecore model</li>
+                    <li><strong>Phase 2 - Validation:</strong> EMF enforces constraints via OCL rules</li>
+                    <li><strong>Phase 3 - Code Generation:</strong> Acceleo transforms model → Dockerfile</li>
+                </ol>
+
+                <div class="diagram">
+                    <img src="archi.png" alt="Xtext Logo" style="width: 600px">
+                </div>
+            </section>
+
+            <!-- CHAPTER 4: PHASE 1 - XTEXT -->
+            <section id="chapter4">
+                <h2>4. Phase 1: Parsing with Xtext</h2>
+
+                <div class="tool-introduction">
+                    <div class="tool-header">
+                        <div class="tool-logo">
+                            <img src="xtext.png" alt="Xtext Logo" style="width: 100px">
+                        </div>
+                        <div class="tool-info">
+                            <h3>Xtext 2.41.0 - Language Engineering Framework</h3>
+                            <p class="tool-description">
+                                Xtext is a framework for developing domain-specific languages (DSLs) with minimal effort. It automatically generates parsers, lexers, content assist, and syntax highlighting from a simple grammar specification.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>4.1 The Parsing Phase in MDE Context</h3>
+                <div class="mde-concept">
+                    <strong>The Analogy:</strong>
+                    Just as a compiler parses source code into an abstract syntax tree (AST), Xtext parses our Docker DSL into an <em>Ecore model</em> (which is the EMF equivalent of an AST). This model becomes the shared representation used by all subsequent phases.
+                </div>
+
+                <h3>4.2 DSL Grammar Definition</h3>
+                <p>
+                    The grammar is defined in <code>docker.dsl/src/docker/DockerDsl.xtext</code> using Xtext's simple, ANTLR-like syntax:
+                </p>
+
+                <pre>grammar docker.DockerDsl
+
+import "platform:/resource/emfdockermodel/model/emfdockermodel.ecore" as docker
+
+SpringBootApp returns docker::SpringBootApp:
+    'app' name=ID
+    '{'
+        'version' version=STRING
+        'port' port=INT
+        'jar' jarName=STRING
+        'java' javaVersion=INT
+        dockerConfig=DockerConfiguration
+    '}'
+;
+
+DockerConfiguration returns docker::DockerConfiguration:
+    'docker' '{'
+        'workDir' workDir=STRING
+        ('expose' exposedPorts+=INT (',' exposedPorts+=INT)*)?
+        ('env' envVars+=EnvVar (',' envVars+=EnvVar)*)?
+        ('volume' volumes+=Volume)*
+        ('health' healthCheck=HealthCheck)?
+    '}'
+;
+
+EnvVar returns docker::EnvVar:
+    key=ID '=' value=STRING
+;
+
+Volume returns docker::Volume:
+    hostPath=STRING '->' containerPath=STRING
+;
+
+HealthCheck returns docker::HealthCheck:
+    'endpoint' endpoint=STRING
+    'interval' interval=INT
+    'timeout' timeout=INT
+;
+                </pre>
+
+                <h3>4.3 Example DSL Usage</h3>
+                <div class="example-box">
+                    <strong>File: test.dockerdsl in Xtext Runtime</strong>
+                    <img src="img15.jpg" alt="DSL IDE" style="width: 100%">
+                    <strong>OCL Violation:</strong>
+                    <img src="img17.jpg" alt="DSL IDE" style="width: 100%">
+                <h3>4.4 How Xtext Works</h3>
+                <ol>
+                    <li><strong>Grammar Analysis:</strong> Xtext parses the grammar definition and generates a parser</li>
+                    <li><strong>Lexical Analysis:</strong> Input DSL is tokenized (keywords, identifiers, strings)</li>
+                    <li><strong>Syntactic Analysis:</strong> Tokens are parsed according to grammar rules</li>
+                    <li><strong>Model Creation:</strong> Parser automatically instantiates Ecore objects from parse tree</li>
+                    <li><strong>Result:</strong> In-memory SpringBootApp model ready for validation and generation</li>
+                </ol>
+
+                <h3>4.5 Advantages of Xtext for This Project</h3>
+                <ul>
+                    <li><strong>Minimal boilerplate:</strong> Grammar automatically generates parser (no hand-written parsing code)</li>
+                    <li><strong>Direct model generation:</strong> DSL text → Ecore model without intermediate transformations</li>
+                    <li><strong>Editor integration:</strong> Xtext provides syntax highlighting, content assist, outline view "for free"</li>
+                    <li><strong>Extensibility:</strong> Grammar can easily be extended with new elements</li>
+                    <li><strong>Metamodel alignment:</strong> Grammar directly references Ecore metamodel, ensuring consistency</li>
+                </ul>
+
+                <div class="analogy">
+                    <strong>Academic Analogy:</strong> Xtext is to language creation what a compiler compiler (like YACC/Bison) is to traditional compilers—it eliminates the tedium of hand-writing parsers by generating them from declarative specifications.
+                </div>
+            </section>
+
+            <!-- CHAPTER 5: PHASE 2 - EMF -->
+            <section id="chapter5">
+                <h2>5. Phase 2: Modeling with EMF</h2>
+
+                <div class="tool-introduction">
+                    <div class="tool-header">
+                        <div class="tool-logo">
+                            <img src="Emf_logo.png" alt="EMF Logo" style="width: 100px">
+                        </div>
+                        <div class="tool-info">
+                            <h3>Eclipse Modeling Framework (EMF) - Metamodeling & Constraint Management</h3>
+                            <p class="tool-description">
+                                EMF is the foundational framework for model-driven development in Eclipse. It provides tools to define metamodels (Ecore), validate models against constraints (OCL), and manage model instances efficiently.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>5.1 The Metamodel in MDE Context</h3>
+                <div class="mde-concept">
+                    <strong>The Analogy:</strong>
+                    The Ecore metamodel is to our Docker configuration what a database schema is to data, or what a class definition is to objects. It defines the <em>structure</em>: what properties exist, their types, and how they relate to each other.
+                </div>
+
+                <h3>5.2 EMF Metamodel Structure</h3>
+                <p>
+                    The metamodel is defined in <code>emfdockermodel/model/emfdockermodel.ecore</code>:
+                </p>
+
+                <img src="ecore.png" alt="Ecore Metamodel Diagram" style="width: 100%">
+
+                <h3>5.3 OCL Constraints: Semantic Validation</h3>
+                <p>
+                    While Ecore defines structural properties, OCL (Object Constraint Language) enforces <strong>semantic rules</strong>—constraints that cannot be expressed through type systems alone. These constraints are embedded as annotations in the Ecore metamodel:
+                </p>
+
+                <div class="constraint-list">
+                    <h4>Constraints on SpringBootApp</h4>
+                    <ul>
+                        <li>Port must be between 1024 and 65535 (privileged ports rejected)</li>
+                        <li>Java version must be exactly 17</li>
+                        <li>JAR file name must end with <code>.jar</code></li>
+                        <li>Application port must appear in exposed ports list</li>
+                    </ul>
+                </div>
+
+                <div class="constraint-list">
+                    <h4>Constraints on DockerConfiguration</h4>
+                    <ul>
+                        <li>WorkDir must start with <code>/</code> (absolute path required)</li>
+                        <li>At least one port must be exposed</li>
+                    </ul>
+                </div>
+
+                <div class="constraint-list">
+                    <h4>Constraints on HealthCheck</h4>
+                    <ul>
+                        <li>Endpoint must start with <code>/</code></li>
+                        <li>Interval must be positive</li>
+                        <li>Timeout must be positive</li>
+                    </ul>
+                </div>
+
+                <h3>5.4 Validation Mechanism</h3>
+                <p>
+                    Validation is implemented in <code>EmfdockermodelValidator.java</code> (marked with <code>@generated NOT</code> to preserve manual edits across regenerations):
+                </p>
+
+                <pre>public class EmfdockermodelValidator extends EObjectValidator {
+    
+    public boolean validateSpringBootApp_ValidPort(SpringBootApp app, DiagnosticChain diagnostics, Map&lt;Object, Object&gt; context) {
+        if (app.getPort() &lt; 1024 || app.getPort() &gt; 65535) {
+            addError(diagnostics, app, "Port must be between 1024 and 65535");
+            return false;
+        }
+        return true;
+    }
+    
+    public boolean validateSpringBootApp_JavaVersionIs17(SpringBootApp app, DiagnosticChain diagnostics, Map&lt;Object, Object&gt; context) {
+        if (app.getJavaVersion() != 17) {
+            addError(diagnostics, app, "Java version must be 17");
+            return false;
+        }
+        return true;
+    }
+    
+    // 12 more validation methods...
+}
+                </pre>
+
+                <h3>5.5 The Role of Validation in MDE</h3>
+                <p>
+                    Validation is a critical phase that bridges the gap between <strong>syntactic correctness</strong> (which Xtext ensures) and <strong>semantic correctness</strong> (which the domain requires):
+                </p>
+                <ul>
+                    <li><strong>Syntactic:</strong> "Is this valid DSL syntax?" → Xtext ensures this</li>
+                    <li><strong>Semantic:</strong> "Does this make sense for Docker/Spring Boot?" → Validation ensures this</li>
+                </ul>
+
+                <div class="analogy">
+                    <strong>Academic Analogy:</strong> EMF constraints are similar to CHECK constraints in SQL—they enforce business rules at the framework level, preventing invalid data from ever being created. This is called <em>design-by-contract</em>.
+                </div>
+
+                <h3>5.6 Advantages of EMF for This Project</h3>
+                <ul>
+                    <li><strong>Declarative metamodel:</strong> Structure defined once in Ecore, used everywhere</li>
+                    <li><strong>Code generation:</strong> EMF generates all Java classes from metamodel (SpringBootApp, DockerConfiguration, etc.)</li>
+                    <li><strong>Constraint enforcement:</strong> OCL + validator ensure semantic correctness</li>
+                    <li><strong>Ecosystem integration:</strong> Works seamlessly with Xtext, Acceleo, and other Eclipse tools</li>
+                    <li><strong>Notification system:</strong> Models notify listeners of changes (enables reactive UIs)</li>
+                </ul>
+            </section>
+
+            <!-- CHAPTER 6: PHASE 3 - ACCELEO -->
+            <section id="chapter6">
+                <h2>6. Phase 3: Code Generation with Acceleo</h2>
+
+                <div class="tool-introduction">
+                    <div class="tool-header">
+                        <div class="tool-logo">
+                            <img src="Acceleo_logo_400x400.png" alt="Acceleo Logo" style="width: 100px">
+                        </div>
+                        <div class="tool-info">
+                            <h3>Acceleo 3.7+ - Model-to-Text (M2T) Transformation Engine</h3>
+                            <p class="tool-description">
+                                Acceleo is a code generation language that transforms models into text artifacts. It provides a rich template language with loops, conditionals, and filters, making it easy to generate source code, configuration files, and documentation from models.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>6.1 Code Generation in MDE Context</h3>
+                <div class="mde-concept">
+                    <strong>The Analogy:</strong>
+                    Acceleo is to models what Jinja2/Handlebars are to data—it's a <em>template engine</em> that iterates over model elements and produces formatted text. However, unlike generic template languages, Acceleo understands Ecore models natively, providing type-safe navigation through model properties.
+                </div>
+
+                <h3>6.2 Acceleo Template Overview</h3>
+                <p>
+                    The template is defined in <code>emfdockermodel.acceleo/src/emfdockermodel/acceleo/modules/generateDockerfile.mtl</code>. Here's the structure:
+                
+
+                <img src="img20.jpg" alt="Acceleo Template Diagram" style="width: 100%">
+                </p>
+                <h3>6.3 Key Acceleo Features Used</h3>
+                <table>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Syntax</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td>Template definition</td>
+                        <td><code>[template public generateDockerfile(app : SpringBootApp)]</code></td>
+                        <td>Define entry point with typed parameter</td>
+                    </tr>
+                    <tr>
+                        <td>File output</td>
+                        <td><code>[file (...)]</code></td>
+                        <td>Create output file from template content</td>
+                    </tr>
+                    <tr>
+                        <td>Property access</td>
+                        <td><code>[app.name/]</code></td>
+                        <td>Access model properties with type safety</td>
+                    </tr>
+                    <tr>
+                        <td>Loops</td>
+                        <td><code>[for (item : Type | collection)]</code></td>
+                        <td>Iterate over collection elements</td>
+                    </tr>
+                    <tr>
+                        <td>Conditionals</td>
+                        <td><code>[if (condition)]</code></td>
+                        <td>Generate sections conditionally</td>
+                    </tr>
+                    <tr>
+                        <td>Comments</td>
+                        <td><code>[comment ... /]</code></td>
+                        <td>Document template logic</td>
+                    </tr>
+                </table>
+
+                <h3>6.4 Best Practices in Generated Output</h3>
+                <p>
+                    The template enforces Docker best practices:
+                </p>
+                <ul>
+                    <li><strong>Multi-stage build considerations:</strong> Template can be extended to support build stages</li>
+                    <li><strong>Minimal base image:</strong> Uses <code>openjdk:X-jdk-slim</code> (not full JDK image)</li>
+                    <li><strong>Layer optimization:</strong> Orders Dockerfile instructions to maximize cache hits</li>
+                    <li><strong>Exec form ENTRYPOINT:</strong> Uses <code>["java", "-jar", "app.jar"]</code> (not shell form) for proper signal handling</li>
+                    <li><strong>Health checks:</strong> Includes HEALTHCHECK directive for orchestration tools (Kubernetes, Docker Swarm)</li>
+                    <li><strong>Metadata labels:</strong> Adds LABEL instructions for image identification</li>
+                </ul>
+
+                <h3>6.5 Example Generated Output</h3>
+                <div class="example-box">
+                    <strong>Generated Dockerfile</strong>
+                    <pre># Dockerfile for ProductionApp
+# Generated from Spring Boot Docker Model
+# Application: ProductionApp v2.0.0
+
+FROM openjdk:17-jdk-slim
+LABEL maintainer="ProductionApp"
+LABEL version="2.0.0"
+
+WORKDIR /app
+
+# Expose ports
+EXPOSE 8080
+EXPOSE 9090
+EXPOSE 8443
+
+# Environment variables
+ENV DATABASE_URL="jdbc:postgresql://db:5432/prod"
+ENV SPRING_PROFILES_ACTIVE="production"
+ENV API_KEY="***secret***"
+
+# Volumes
+VOLUME /logs
+VOLUME /data
+
+# Copy the JAR file
+COPY target/product-service.jar app.jar
+
+# Health check configuration
+HEALTHCHECK --interval=30s --timeout=5s \
+  CMD curl -f http://localhost:8080/health
+
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]
+                    </pre>
+                </div>
+
+                <h3>6.6 The Launcher: GenerateDockerfile.java</h3>
+                <p>
+                    The Java application that orchestrates the generation process. It:
+                </p>
+                <ol>
+                    <li>Accepts input (DSL file or XMI model file)</li>
+                    <li>Parses input to create/load SpringBootApp model</li>
+                    <li>Validates model against OCL constraints</li>
+                    <li>Invokes Acceleo template with validated model</li>
+                    <li>Writes generated Dockerfile to output directory</li>
+                </ol>
+
+                <img src="img24.jpg" alt="Acceleo Generation Flow Diagram" style="width: 100%">
+
+                <h3>6.7 Advantages of Acceleo for This Project</h3>
+                <ul>
+                    <li><strong>Type-safe model navigation:</strong> Compiler catches typos in property names</li>
+                    <li><strong>Powerful collection operations:</strong> Filter, map, select directly on model properties</li>
+                    <li><strong>Traceability:</strong> Can track which model elements generated which code regions</li>
+                    <li><strong>Reusable templates:</strong> Once written, templates work for any conforming model</li>
+                    <li><strong>Language-agnostic:</strong> Can generate any text-based format (Java, Python, Docker, SQL, etc.)</li>
+                </ul>
+
+                <div class="analogy">
+                    <strong>Academic Analogy:</strong> Acceleo is to model-driven generation what XSLT is to XML transformation—it's a <em>declarative language</em> for transforming structured data (models) into text (code). The key difference: Acceleo understands Ecore natively, while XSLT is generic XML.
+                </div>
+            </section>
+
+            <!-- CHAPTER 7: VALIDATION & CONSTRAINTS -->
+            <section id="chapter7">
+                <h2>7. Validation & Constraint Management</h2>
+
+                <h3>7.1 Multi-Level Validation Strategy</h3>
+                <p>
+                    The project employs a three-level validation strategy to ensure quality:
+                </p>
+
+                <table>
+                    <tr>
+                        <th>Level</th>
+                        <th>Tool</th>
+                        <th>What it Checks</th>
+                        <th>Consequence of Failure</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Syntactic</strong></td>
+                        <td>Xtext Parser</td>
+                        <td>Is the DSL syntax valid?</td>
+                        <td>Parse error, no model created</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Structural</strong></td>
+                        <td>EMF Type System</td>
+                        <td>Do property types match?</td>
+                        <td>Type error at model creation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Semantic</strong></td>
+                        <td>OCL Validator</td>
+                        <td>Do values satisfy business rules?</td>
+                        <td>Validation error, generation aborted</td>
+                    </tr>
+                </table>
+
+                <h3>7.2 Validation in Practice</h3>
+
+                <h4>Scenario A: Valid Input</h4>
+                <div class="success">
+                    <strong>Input:</strong> ProductionApp.dockerdsl with valid configuration (port 8080, Java 17, .jar extension, etc.)
+                    <br><br>
+                    <strong>Result:</strong>
+                    <pre>[OK] Model validation passed. Proceeding with generation...
+[OK] Dockerfile generated: /output/ProductionApp_Dockerfile</pre>
+                </div>
+
+                <h4>Scenario B: Invalid Input</h4>
+                <div class="error">
+                    <strong>Input:</strong> TestApp.dockerdsl with violations:
+                    <ul>
+                        <li>port: 80 (violates 1024+ constraint)</li>
+                        <li>javaVersion: 11 (must be 17)</li>
+                        <li>jarName: "app" (must end with .jar)</li>
+                        <li>workDir: "app" (must start with /)</li>
+                    </ul>
+                    <strong>Result:</strong>
+                    <pre>MODEL VALIDATION FAILED!
+The model contains 4 validation error(s):
+  ✗ Port must be between 1024 and 65535
+  ✗ Java version must be 17
+  ✗ JAR name must end with .jar
+  ✗ WorkDir must start with /
+
+Generation aborted. Fix errors and retry.</pre>
+                </div>
+
+                <h3>7.3 Complete Constraint List</h3>
+                <div class="constraint-list">
+                    <h4>All 14 OCL Constraints</h4>
+                    <ul>
+                        <li><strong>ValidPort:</strong> 1024 ≤ port ≤ 65535</li>
+                        <li><strong>JavaVersionIs17:</strong> javaVersion == 17</li>
+                        <li><strong>ValidJarName:</strong> jarName.endsWith(".jar")</li>
+                        <li><strong>ValidName:</strong> name matches identifier rules</li>
+                        <li><strong>AppPortIsExposed:</strong> port in exposedPorts</li>
+                        <li><strong>HasExposedPorts:</strong> exposedPorts->notEmpty()</li>
+                        <li><strong>ValidWorkDir:</strong> workDir.startsWith("/")</li>
+                        <li><strong>ValidEnvKey:</strong> env key matches identifier</li>
+                        <li><strong>ValidEnvValue:</strong> env value is non-empty</li>
+                        <li><strong>ValidVolumePaths:</strong> both paths non-empty</li>
+                        <li><strong>ValidContainerPath:</strong> container path starts with "/"</li>
+                        <li><strong>ValidHealthEndpoint:</strong> endpoint starts with "/"</li>
+                        <li><strong>PositiveInterval:</strong> interval > 0</li>
+                        <li><strong>PositiveTimeout:</strong> timeout > 0</li>
+                    </ul>
+                </div>
+
+                <h3>7.4 Why Constraint-Based Validation Matters</h3>
+                <p>
+                    Constraints serve multiple purposes in this MDE project:
+                </p>
+                <ul>
+                    <li><strong>Early error detection:</strong> Catch configuration errors before deployment</li>
+                    <li><strong>Documentation:</strong> Constraints document valid configuration space</li>
+                    <li><strong>Quality assurance:</strong> Ensure generated Dockerfiles comply with Docker best practices</li>
+                    <li><strong>Security:</strong> Prevent risky configurations (e.g., privileged ports)</li>
+                    <li><strong>Maintainability:</strong> Constraints are single source of truth for rules (not hardcoded in generator)</li>
+                </ul>
+
+                <div class="mde-concept">
+                    <strong>Key Insight:</strong>
+                    In traditional software development, business rules are scattered throughout code. In MDE, constraints are centralized in the metamodel, making them visible and maintainable.
+                </div>
+            </section>
+
+            <!-- CHAPTER 8: RESULTS & CASE STUDIES -->
+            <section id="chapter8">
+                <h2>8. Results & Case Studies</h2>
+
+                <h3>8.1 End-to-End Workflow Demonstration</h3>
+
+                <h4>Step 1: Create DSL File</h4>
+                <div class="example-box">
+                    <strong>File: my-spring-app.dockerdsl</strong>
+                    <pre>app MySpringApp {
+    version "1.0.0"
+    port 8080
+    jar "my-spring-app.jar"
+    java 17
+    docker {
+        workDir "/app"
+        expose 8080
+        env SPRING_PROFILES_ACTIVE = "prod", DATABASE_URL = "jdbc:postgresql://db:5432/mydb"
+        volume "/logs" -> "/app/logs"
+        health endpoint "/health" interval 30 timeout 5
+    }
+}
+                    </pre>
+                </div>
+
+                <h4>Step 2: Parse & Validate</h4>
+                <div class="success">
+                    Parser output:
+                    <pre>[OK] DSL parsing successful
+[OK] Model instantiation complete
+[OK] Model validation passed
+[OK] All 14 constraints satisfied</pre>
+                </div>
+
+                <h4>Step 3: Generate Dockerfile</h4>
+                <div class="example-box">
+                    <strong>Generated Output: MySpringApp_Dockerfile</strong>
+                    <pre># Dockerfile for MySpringApp
+# Generated from Spring Boot Docker Model
+# Application: MySpringApp v1.0.0
+
+FROM openjdk:17-jdk-slim
+LABEL maintainer="MySpringApp"
+LABEL version="1.0.0"
+LABEL description="Docker image for MySpringApp Spring Boot application"
+
+WORKDIR /app
+
+# Expose ports
+EXPOSE 8080
+
+# Environment variables
+ENV SPRING_PROFILES_ACTIVE="prod"
+ENV DATABASE_URL="jdbc:postgresql://db:5432/mydb"
+
+# Volumes
+VOLUME /logs
+
+# Copy the JAR file
+COPY target/my-spring-app.jar app.jar
+
+# Health check configuration
+HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://localhost:8080/health
+
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]
+                    </pre>
+                </div>
+
+                <h3>8.2 Error Prevention in Action</h3>
+
+                <h4>Example: Invalid Port Configuration</h4>
+                <div class="error">
+                    <strong>Invalid DSL:</strong>
+                    <pre>app WebApp {
+    port 80  [error: priviliged port below 1024]
+    ...
+}</pre>
+                    <strong>System Response:</strong>
+                    <pre>✗ VALIDATION FAILED
+  Error: Port must be between 1024 and 65535
+  Generation aborted.</pre>
+                </div>
+
+                <h4>Example: Missing Constraint</h4>
+                <div class="error">
+                    <strong>Invalid DSL:</strong>
+                    <pre>app BadApp {
+    port 9000
+    expose 8080, 9090  [error: port 9000 not in exposed list]
+    ...
+}</pre>
+                    <strong>System Response:</strong>
+                    <pre>✗ VALIDATION FAILED
+  Error: Application port must be in exposed ports list
+  Generation aborted.</pre>
+                </div>
+
+                <h3>8.3 Quality Metrics</h3>
+                <table>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Significance</th>
+                    </tr>
+                    <tr>
+                        <td>OCL Constraints</td>
+                        <td>14</td>
+                        <td>Comprehensive validation coverage</td>
+                    </tr>
+                    <tr>
+                        <td>DSL Keywords</td>
+                        <td>12</td>
+                        <td>Readable, domain-specific syntax</td>
+                    </tr>
+                    <tr>
+                        <td>Metamodel Classes</td>
+                        <td>5</td>
+                        <td>Minimal, focused design</td>
+                    </tr>
+                    <tr>
+                        <td>Acceleo Templates</td>
+                        <td>1 main + 7 helper</td>
+                        <td>Modular, reusable generation logic</td>
+                    </tr>
+                    <tr>
+                        <td>Generated Code</td>
+                        <td>~35 lines/app</td>
+                        <td>Concise, non-redundant output</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- CHAPTER 9: CONCLUSION -->
+            <section id="chapter9">
+                <h2>9. Conclusion & Future Work</h2>
+
+                <h3>9.1 Summary of Achievements</h3>
+                <p>
+                    This project demonstrates a complete, production-grade application of Model-Driven Engineering principles to the real-world problem of Docker configuration generation. The key achievements are:
+                </p>
+
+                <ul>
+                    <li><strong>Domain-Specific Language:</strong> Designed and implemented Xtext DSL for Docker configuration</li>
+                    <li><strong>Robust Metamodel:</strong> Comprehensive Ecore metamodel with 14 OCL constraints</li>
+                    <li><strong>Automated Validation:</strong> Multi-level validation ensuring semantic correctness</li>
+                    <li><strong>Code Generation:</strong> Acceleo-based generator producing best-practice Dockerfiles</li>
+                    <li><strong>IDE Integration:</strong> Eclipse editor with syntax highlighting and content assist</li>
+                    <li><strong>Error Prevention:</strong> Validation aborts generation on invalid input, preventing deployment of misconfigured containers</li>
+                </ul>
+
+                <h3>9.2 Academic Contributions</h3>
+                <p>
+                    This project contributes to the MDE field by:
+                </p>
+                <ol>
+                    <li><strong>Practical demonstration:</strong> Shows how MDE principles apply to DevOps/containerization domain</li>
+                    <li><strong>Constraint-driven design:</strong> Illustrates power of declarative constraint specifications</li>
+                    <li><strong>Tool integration:</strong> Demonstrates seamless integration of Xtext, EMF, and Acceleo in a cohesive pipeline</li>
+                    <li><strong>Educational value:</strong> Provides clear examples of metamodeling, DSL design, and code generation</li>
+                </ol>
+
+                <h3>9.3 Future Extensions</h3>
+
+                <h4>Phase 2: Command-Line Interface</h4>
+                <p>
+                    <strong>Objective:</strong> Make the tool deployable outside Eclipse for CI/CD pipelines
+                </p>
+                <ul>
+                    <li>Extract core logic into standalone Maven modules</li>
+                    <li>Create CLI tool using Picocli framework</li>
+                    <li>Package as executable fat JAR with all dependencies</li>
+                    <li>Integration with Maven, Gradle, CI/CD systems (Jenkins, GitLab CI, GitHub Actions)</li>
+                </ul>
+
+                <h4>Phase 3: Spring Boot Integration</h4>
+                <p>
+                    <strong>Objective:</strong> Provide DSL-to-Dockerfile functionality as Spring Boot dependency
+                </p>
+                <ul>
+                    <li>Create Spring Boot auto-configuration</li>
+                    <li>Expose REST API for DSL → Dockerfile conversion</li>
+                    <li>Integration with Spring Shell for interactive shell</li>
+                    <li>Properties-based configuration (spring.docker-dsl.*)</li>
+                </ul>
+
+                <h4>Phase 4: Advanced Features</h4>
+                <p>
+                    <strong>Objective:</strong> Extend metamodel and generator for advanced scenarios
+                </p>
+                <ul>
+                    <li>Multi-stage Docker builds</li>
+                    <li>Kubernetes manifest generation</li>
+                    <li>Docker Compose configuration</li>
+                    <li>Non-Spring Boot application support</li>
+                    <li>Custom base image selection</li>
+                    <li>Build argument support</li>
+                </ul>
+
+                <h3>9.4 Lessons Learned</h3>
+                <div class="mde-concept">
+                    <strong>📚 Key Takeaways:</strong>
+                    <ol>
+                        <li><strong>Models are powerful:</strong> Putting the model at the center (not the code) enables reuse, quality, and maintainability</li>
+                        <li><strong>Constraints matter:</strong> OCL constraints document and enforce business rules more effectively than scattered code</li>
+                        <li><strong>Separation of concerns:</strong> By separating parsing (Xtext), modeling (EMF), validation (OCL), and generation (Acceleo), each concern is managed by the right tool</li>
+                        <li><strong>Tooling integration:</strong> Eclipse Modeling tools work together seamlessly when designed with MDE principles</li>
+                        <li><strong>DSLs are accessible:</strong> Domain experts can understand and potentially contribute to DSL definitions</li>
+                    </ol>
+                </div>
+
+                <h3>9.5 Final Thoughts</h3>
+                <p>
+                    While Docker is a relatively modern tool, the principles demonstrated in this project are timeless in software engineering:
+                </p>
+                <ul>
+                    <li>❌ <strong>Avoid:</strong> Manual, error-prone, repetitive tasks</li>
+                    <li>✅ <strong>Embrace:</strong> Automated generation from high-level specifications</li>
+                    <li>❌ <strong>Avoid:</strong> Scattered, implicit business rules</li>
+                    <li>✅ <strong>Embrace:</strong> Centralized, explicit constraint specifications</li>
+                    <li>❌ <strong>Avoid:</strong> Tight coupling between concerns</li>
+                    <li>✅ <strong>Embrace:</strong> Clean separation via models and transformations</li>
+                </ul>
+
+                <p>
+                    This project proves that Model-Driven Engineering is not just academic—it delivers real value in practical domains like containerization and DevOps.
+                </p>
+            </section>
+
+            <!-- REFERENCES -->
+            <section>
+                <h2>References & Further Reading</h2>
+                <div class="references">
+                    <h4>Core Technologies</h4>
+                    <ul>
+                        <li><a href="https://www.eclipse.org/emf/" target="_blank">Eclipse Modeling Framework (EMF)</a> - Official documentation and tutorials</li>
+                        <li><a href="https://www.eclipse.org/Xtext/" target="_blank">Xtext - Language Engineering Made Easy</a> - DSL framework documentation</li>
+                        <li><a href="https://www.eclipse.org/acceleo/" target="_blank">Acceleo - Model-to-Text Generation</a> - Code generation language</li>
+                        <li><a href="https://www.omg.org/spec/OCL/" target="_blank">Object Constraint Language (OCL)</a> - OMG specification</li>
+                    </ul>
+
+                    <h4>MDE Concepts</h4>
+                    <ul>
+                        <li>Brambilla, M., Cabot, J., & Wimmer, M. (2017). <em>Model-Driven Software Engineering in Practice</em>. Synthesis Lectures on Software Engineering.</li>
+                        <li>France, R., & Rumpe, B. (2007). Model-driven development of complex software: A research roadmap. In <em>Future of Software Engineering</em>.</li>
+                    </ul>
+
+                    <h4>Docker & Container Best Practices</h4>
+                    <ul>
+                        <li><a href="https://docs.docker.com/develop/dev-best-practices/" target="_blank">Docker Development Best Practices</a></li>
+                        <li><a href="https://docs.docker.com/engine/reference/builder/" target="_blank">Dockerfile Reference</a></li>
+                    </ul>
+
+                    <h4>Related Tools</h4>
+                    <ul>
+                        <li><a href="https://maven.apache.org/" target="_blank">Apache Maven</a> - Build automation</li>
+                        <li><a href="https://www.eclipse.org/ide/" target="_blank">Eclipse IDE</a> - Development environment</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <div class="metadata">
+                <span><strong>Document Title:</strong> Docker DSL to Acceleo Dockerfile Generator - Complete Technical Report</span>
+                <span><strong>Date:</strong> January 21, 2026</span>
+                <span><strong>Status:</strong> Complete</span>
+        </footer>
+    </div>
+</body>
+</html>
